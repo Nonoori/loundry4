@@ -4,9 +4,11 @@ pages_build_output_dir = "public"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "edobi-db"
-database_id = "6a5c7b74-5fcd-4ca2-b724-fd973aad543b"
+database_name = "kasir-loundry"
+database_id = "54417738-b004-4dab-8d8a-4613a1acc6b0"
 
-# Tambahkan Secret di Dashboard Cloudflare Pages -> Settings -> Environment Variables:
+# Environment Variables (isi di Dashboard Cloudflare Pages -> Settings -> Environment Variables):
 # AUTH_SECRET = "Nikah1309@Nikah1309@Nikah1309@Nikah1309@"
-# WEBHOOK_SECRET = "A033A8DF-8C18-4DE1-95B1-6A4936200FE8"
+# IPAYMU_VA = "1179002388518800"
+# IPAYMU_API_KEY = "A033A8DF-8C18-4DE1-95B1-6A4936200FE8"
+# IPAYMU_BASE_URL = "https://sandbox.ipaymu.com" # atau https://my.ipaymu.com untuk produksi
