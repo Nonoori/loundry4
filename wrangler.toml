@@ -5,10 +5,8 @@ pages_build_output_dir = "public"
 [[d1_databases]]
 binding = "DB"
 database_name = "edobi-db"
-database_id = "GANTI_DENGAN_DATABASE_ID_CLOUDFLARE_ANDA"
+database_id = "6a5c7b74-5fcd-4ca2-b724-fd973aad543b"
 
-# Environment Variables (isi di Dashboard Cloudflare Pages -> Settings -> Environment Variables):
-# AUTH_SECRET = "ganti-dengan-string-acak-minimal-32-karakter"
-# IPAYMU_VA = "nomor-va-ipaymu-anda"
-# IPAYMU_API_KEY = "api-key-ipaymu-anda"
-# IPAYMU_BASE_URL = "https://sandbox.ipaymu.com" # atau https://my.ipaymu.com untuk produksi
+# Tambahkan Secret di Dashboard Cloudflare Pages -> Settings -> Environment Variables:
+# AUTH_SECRET = "Nikah1309@Nikah1309@Nikah1309@Nikah1309@"
+# WEBHOOK_SECRET = "A033A8DF-8C18-4DE1-95B1-6A4936200FE8"

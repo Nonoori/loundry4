@@ -1,18 +1,16 @@
-# edobi SaaS V4 (Cloudflare Pages + D1 + iPaymu)
+# edobi SaaS V3 (Cloudflare Pages + D1 Full-Stack)
 
-Paket lengkap V4 dengan skema database 13 tabel (termasuk `login_id` pegawai, `base_salary`, `duration_hours` order, `app_settings` WA bantuan, `subscription_plans`, `payments`, `notifications`, dan `audit_logs`).
+Paket V3 sudah menggunakan autentikasi server (PBKDF2 + HMAC-SHA256 HttpOnly cookie), isolasi multi-tenant berdasarkan `outlet_id`, CRUD order & pelunasan terhubung ke D1, serta webhook aktivasi paket Premium.
 
 ## Cara Deploy
 1. Buat database D1: `npx wrangler d1 create edobi-db`
 2. Masukkan `database_id` ke `wrangler.toml`.
-3. Isi Environment Variables di Dashboard Cloudflare Pages:
-   - `AUTH_SECRET`
-   - `IPAYMU_VA`
-   - `IPAYMU_API_KEY`
-   - `IPAYMU_BASE_URL`
-4. Jalankan skema dan data dummy:
+3. Set Environment Variables di Dashboard Cloudflare Pages:
+   - `AUTH_SECRET` (string acak rahasia)
+   - `WEBHOOK_SECRET` (token rahasia untuk webhook QRIS/Midtrans/Lynk.id)
+4. Jalankan skema dan dummy:
    ```bash
    npx wrangler d1 execute edobi-db --remote --file=./db/schema.sql
    npx wrangler d1 execute edobi-db --remote --file=./db/seed_dummy.sql
    ```
-5. Push folder ke GitHub lalu deploy via Cloudflare Pages (Build output directory: `public`).
+5. Push seluruh isi folder ke GitHub dan deploy via **Cloudflare Pages** (Build output directory: `public`).
