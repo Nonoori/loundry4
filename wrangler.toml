@@ -1,0 +1,14 @@
+name = "edobi-kasir-laundry"
+compatibility_date = "2026-01-01"
+pages_build_output_dir = "public"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "edobi-db"
+database_id = "GANTI_DENGAN_DATABASE_ID_CLOUDFLARE_ANDA"
+
+# Environment Variables (isi di Dashboard Cloudflare Pages -> Settings -> Environment Variables):
+# AUTH_SECRET = "ganti-dengan-string-acak-minimal-32-karakter"
+# IPAYMU_VA = "nomor-va-ipaymu-anda"
+# IPAYMU_API_KEY = "api-key-ipaymu-anda"
+# IPAYMU_BASE_URL = "https://sandbox.ipaymu.com" # atau https://my.ipaymu.com untuk produksi

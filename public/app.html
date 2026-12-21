@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>edobi - Dashboard V4</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body class="bg-slate-100 text-slate-800">
+  <header class="bg-slate-800 text-white px-4 py-3 flex justify-between items-center sticky top-0 z-30">
+    <div>
+      <strong id="hdrTitle">Memuat...</strong>
+      <div class="text-xs opacity-80" id="hdrSub">-</div>
+    </div>
+    <div class="flex items-center gap-2">
+      <a id="waHelpBtn" target="_blank" class="hidden bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg"><i class="fa-brands fa-whatsapp"></i> Bantuan</a>
+      <button onclick="logout()" class="bg-red-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Keluar</button>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto p-4 space-y-4">
+    <!-- Notifikasi -->
+    <div id="notifBox" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 text-sm"></div>
+
+    <!-- SUPER ADMIN VIEW -->
+    <div id="superView" class="hidden space-y-4">
+      <div class="bg-white rounded-xl p-4 shadow-sm">
+        <h2 class="font-bold mb-2">Daftar Bisnis & Owner</h2>
+        <div id="saOutlets" class="space-y-2 text-sm"></div>
+      </div>
+      <div class="bg-white rounded-xl p-4 shadow-sm">
+        <h2 class="font-bold mb-2">Keuangan SaaS (Payments iPaymu)</h2>
+        <div id="saPayments" class="space-y-2 text-sm"></div>
+      </div>
+      <div class="bg-white rounded-xl p-4 shadow-sm">
+        <h2 class="font-bold mb-2">Log Keamanan (Audit Logs)</h2>
+        <div id="saLogs" class="space-y-1 text-xs font-mono"></div>
+      </div>
+    </div>
+
+    <!-- TENANT VIEW (OWNER / PEGAWAI) -->
+    <div id="tenantView" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="bg-white rounded-xl p-4 shadow-sm">
+        <h2 class="font-bold mb-3">Input Order Baru</h2>
+        <form id="orderForm" class="space-y-2.5 text-sm">
+          <input id="cName" placeholder="Nama Pelanggan" required class="w-full border rounded-lg px-3 py-2" />
+          <input id="cPhone" placeholder="No. WA (62812...)" required class="w-full border rounded-lg px-3 py-2" />
+          <select id="sId" class="w-full border rounded-lg px-3 py-2"></select>
+          <input id="qty" type="number" step="0.1" min="0.5" value="2" required class="w-full border rounded-lg px-3 py-2" />
+          <select id="empId" class="w-full border rounded-lg px-3 py-2"></select>
+          <select id="paySt" class="w-full border rounded-lg px-3 py-2"><option>Lunas</option><option>Belum Lunas</option></select>
+          <button class="w-full bg-red-500 text-white font-bold py-2.5 rounded-lg">Simpan Order</button>
+        </form>
+        <div class="mt-4 pt-3 border-t text-xs">
+          <strong>Gaji & Komisi Pegawai:</strong>
+          <div id="empList" class="mt-2 space-y-1"></div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl p-4 shadow-sm">
+        <h2 class="font-bold mb-3">Daftar Order</h2>
+        <div id="orderList" class="space-y-2 text-sm"></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const rp = n => "Rp " + Number(n || 0).toLocaleString("id-ID");
+    async function load() {
+      const r = await fetch("/api/bootstrap");
+      if (r.status === 401) { window.location.href = "/"; return; }
+      const d = await r.json();
+      if (!d.ok) return alert(d.error);
+
+      if (d.data.app_settings?.support_wa) {
+        const wa = document.getElementById("waHelpBtn");
+        wa.href = `https://wa.me/${d.data.app_settings.support_wa}`;
+        wa.classList.remove("hidden");
+      }
+
+      if (d.data.notifications?.length) {
+        const nb = document.getElementById("notifBox");
+        nb.classList.remove("hidden");
+        nb.innerHTML = d.data.notifications.slice(0, 3).map(n => `<div><strong>${n.title}:</strong> ${n.message}</div>`).join("");
+      }
+
+      if (d.role === "superadmin") {
+        document.getElementById("hdrTitle").textContent = "Super Admin edobi";
+        document.getElementById("hdrSub").textContent = "Manajemen Tenant, Keuangan & Keamanan";
+        document.getElementById("superView").classList.remove("hidden");
+        saOutlets.innerHTML = d.data.outlets.map(o => `<div class="border p-2 rounded"><strong>${o.name}</strong> — ${o.address} (${o.phone_wa})</div>`).join("");
+        saPayments.innerHTML = d.data.payments.map(p => `<div class="border p-2 rounded">${p.reference_id} • ${rp(p.amount_idr)} • <strong>${p.status}</strong></div>`).join("");
+        saLogs.innerHTML = d.data.audit_logs.map(l => `<div>[${l.created_at}] ${l.actor_role} ${l.action} - ${l.detail || ''}</div>`).join("");
+        return;
+      }
+
+      document.getElementById("tenantView").classList.remove("hidden");
+      document.getElementById("hdrTitle").textContent = d.data.outlet.name;
+      document.getElementById("hdrSub").textContent = `${d.user.name} (${d.user.role}) • Paket: ${d.data.subscription?.plan_type?.toUpperCase() || 'TRIAL'}`;
+
+      sId.innerHTML = d.data.services.map(s => `<option value="${s.id}">${s.name} (${rp(s.price_idr)}/${s.unit}, ${s.duration_hours} jam)</option>`).join("");
+      empId.innerHTML = d.data.employees.map(e => `<option value="${e.user_id}">${e.employee_code} - ${e.name} (${e.commission_rate}%)</option>`).join("");
+      empList.innerHTML = d.data.employees.map(e => `<div>${e.employee_code}: ${e.name} — Gaji ${rp(e.base_salary)} + Komisi ${e.commission_rate}%</div>`).join("");
+
+      orderList.innerHTML = d.data.orders.map(o => `
+        <div class="border rounded-lg p-3">
+          <div class="flex justify-between"><strong>${o.customer_name} (${o.order_code})</strong><span>${o.status} • ${o.payment_status}</span></div>
+          <div class="text-xs text-slate-500 mt-1">${o.service_name} (${o.duration_hours} jam) • ${o.qty} ${o.unit} • ${rp(o.total_price)} • Komisi: ${rp(o.commission_amount)}</div>
+          <div class="flex gap-2 mt-2">
+            <a target="_blank" href="https://wa.me/${(o.customer_phone||'').replace(/[^0-9]/g,'')}?text=${encodeURIComponent('*'+d.data.outlet.name+'*\nOrder: '+o.order_code+'\nTotal: '+rp(o.total_price)+' ('+o.payment_status+')')}" class="bg-emerald-500 text-white text-xs font-bold px-2.5 py-1 rounded">Kirim WA</a>
+            ${o.payment_status !== 'Lunas' ? `<button onclick="lunas('${o.id}')" class="bg-blue-500 text-white text-xs font-bold px-2.5 py-1 rounded">Tandai Lunas</button>` : ''}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    orderForm.onsubmit = async (e) => {
+      e.preventDefault();
+      const r = await fetch("/api/orders", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ customer_name: cName.value, customer_phone: cPhone.value, service_id: sId.value, qty: qty.value, handled_by: empId.value, payment_status: paySt.value })
+      });
+      const o = await r.json();
+      if (!o.ok) return alert(o.error);
+      e.target.reset();
+      load();
+    };
+    async function lunas(id) {
+      await fetch(`/api/orders/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ payment_status: "Lunas" }) });
+      load();
+    }
+    async function logout() {
+      await fetch("/api/auth/logout", { method: "POST" });
+      window.location.href = "/";
+    }
+    load();
+  </script>
+</body>
+</html>

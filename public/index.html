@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>edobi - Aplikasi Kasir Laundry SaaS V4</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: { edobi: { coral:'#E84C43', coralHover:'#d13d34', lavender:'#F1F2FF', card:'#6B6D94', dark:'#1E1E2D' } }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-white text-gray-800 antialiased">
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-gray-100 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-2 font-extrabold text-2xl"><i class="fa-solid fa-soap text-edobi-coral"></i> edobi</div>
+      <div class="flex items-center gap-2" id="nav-auth">
+        <button onclick="openAuth('login', false)" class="text-sm font-semibold px-3 py-2 hover:text-edobi-coral">Masuk</button>
+        <button onclick="openAuth('register', false)" class="bg-edobi-coral text-white text-sm font-bold px-4 py-2 rounded-full">Coba Gratis</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="bg-edobi-lavender py-16 px-4">
+    <div class="max-w-5xl mx-auto text-center">
+      <span class="inline-block bg-white text-edobi-coral text-xs font-bold px-4 py-1.5 rounded-full shadow-sm mb-4">SAAS KASIR LAUNDRY V4 • CLOUDFLARE D1 & IPAYMU</span>
+      <h1 class="text-4xl sm:text-5xl font-extrabold text-gray-900 mb-5">Kelola Laundry, Pegawai, Komisi & Pembayaran dalam Satu Sistem</h1>
+      <p class="text-gray-600 max-w-2xl mx-auto mb-8">Login terpisah untuk <strong>Owner</strong>, <strong>Pegawai (Login ID)</strong>, dan <strong>Super Admin</strong> lengkap dengan gaji, komisi, audit keamanan, notifikasi aplikasi, cetak 58mm, dan kirim struk WA.</p>
+      <div class="flex flex-col sm:flex-row justify-center gap-3">
+        <button onclick="openAuth('register', false)" class="bg-edobi-coral hover:bg-edobi-coralHover text-white font-bold px-7 py-3.5 rounded-xl shadow">Mulai Free Trial 15 Hari</button>
+        <button onclick="startUpgrade()" class="bg-white border border-gray-200 font-bold px-7 py-3.5 rounded-xl shadow-sm">Upgrade Premium (Rp 55.000/bln)</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="authModal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
+      <div class="bg-edobi-dark text-white px-5 py-4 flex justify-between items-center">
+        <strong id="authTitle">Masuk ke edobi</strong>
+        <button onclick="closeAuth()" class="text-xl">&times;</button>
+      </div>
+      <div id="upgBanner" class="hidden bg-amber-50 text-amber-800 text-xs px-5 py-2.5 border-b border-amber-200">
+        Silakan login sebagai <strong>Owner</strong> untuk melanjutkan pembayaran iPaymu Rp 55.000/bln.
+      </div>
+      <div class="p-5">
+        <div class="grid grid-cols-2 gap-2 bg-gray-100 p-1 rounded-xl mb-4">
+          <button id="tLogin" onclick="setTab('login')" class="py-2 rounded-lg text-sm font-bold bg-white shadow">Masuk</button>
+          <button id="tReg" onclick="setTab('register')" class="py-2 rounded-lg text-sm font-bold text-gray-500">Daftar Owner</button>
+        </div>
+        <div id="authErr" class="hidden mb-3 bg-red-50 text-red-700 text-xs p-2.5 rounded-lg"></div>
+        <form id="fLogin" class="space-y-3">
+          <input id="lId" placeholder="Login ID (PEG-A) / Email / No. WA" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+          <input id="lPw" type="password" placeholder="Password" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+          <button class="w-full bg-edobi-coral text-white font-bold py-2.5 rounded-lg text-sm">Masuk</button>
+        </form>
+        <form id="fReg" class="hidden space-y-3">
+          <input id="rName" placeholder="Nama Pemilik (Owner)" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+          <input id="rOutlet" placeholder="Nama Laundry" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+          <input id="rPhone" placeholder="No. WA (62812...)" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+          <input id="rEmail" type="email" placeholder="Email (opsional)" class="w-full border rounded-lg px-3 py-2 text-sm" />
+          <input id="rPw" type="password" minlength="6" placeholder="Password (min. 6 karakter)" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+          <button class="w-full bg-edobi-coral text-white font-bold py-2.5 rounded-lg text-sm">Daftar & Trial 15 Hari</button>
+        </form>
+        <p class="text-[11px] text-gray-400 mt-4">Akun demo (password <code>123456</code>): <code>owner@maxwash.id</code> • <code>PEG-A</code> • <code>PEG-B</code> • <code>admin@edobi.id</code></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentUser = null, pendingUpg = false;
+    fetch('/api/auth/me').then(r => r.ok ? r.json() : null).then(d => {
+      if (d?.ok) {
+        currentUser = d.user;
+        document.getElementById('nav-auth').innerHTML = `<a href="/app.html" class="bg-edobi-coral text-white text-sm font-bold px-4 py-2 rounded-full">Dashboard (${d.user.name})</a>`;
+      }
+    }).catch(()=>{});
+
+    function openAuth(tab, upg) {
+      pendingUpg = upg;
+      document.getElementById('upgBanner').classList.toggle('hidden', !upg);
+      setTab(tab);
+      document.getElementById('authModal').classList.remove('hidden');
+      document.getElementById('authModal').classList.add('flex');
+    }
+    function closeAuth() {
+      document.getElementById('authModal').classList.add('hidden');
+      document.getElementById('authModal').classList.remove('flex');
+    }
+    function setTab(tab) {
+      const isL = tab === 'login';
+      document.getElementById('fLogin').classList.toggle('hidden', !isL);
+      document.getElementById('fReg').classList.toggle('hidden', isL);
+      document.getElementById('tLogin').className = isL ? 'py-2 rounded-lg text-sm font-bold bg-white shadow' : 'py-2 rounded-lg text-sm font-bold text-gray-500';
+      document.getElementById('tReg').className = !isL ? 'py-2 rounded-lg text-sm font-bold bg-white shadow' : 'py-2 rounded-lg text-sm font-bold text-gray-500';
+      document.getElementById('authErr').classList.add('hidden');
+    }
+    async function startUpgrade() {
+      if (!currentUser) return openAuth('login', true);
+      const r = await fetch('/api/payment/create', { method: 'POST' });
+      const d = await r.json();
+      if (!d.ok) return alert(d.error);
+      window.location.href = d.payment_url;
+    }
+    document.getElementById('fLogin').onsubmit = async (e) => {
+      e.preventDefault();
+      const r = await fetch('/api/auth/login', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identifier: lId.value, password: lPw.value })
+      });
+      const d = await r.json();
+      if (!d.ok) { authErr.textContent = d.error; authErr.classList.remove('hidden'); return; }
+      currentUser = d.user;
+      if (pendingUpg && d.user.role === 'owner') return startUpgrade();
+      window.location.href = '/app.html';
+    };
+    document.getElementById('fReg').onsubmit = async (e) => {
+      e.preventDefault();
+      const r = await fetch('/api/auth/register', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: rName.value, outlet_name: rOutlet.value, phone: rPhone.value, email: rEmail.value, password: rPw.value })
+      });
+      const d = await r.json();
+      if (!d.ok) { authErr.textContent = d.error; authErr.classList.remove('hidden'); return; }
+      currentUser = d.user;
+      if (pendingUpg) return startUpgrade();
+      window.location.href = '/app.html';
+    };
+  </script>
+</body>
+</html>
